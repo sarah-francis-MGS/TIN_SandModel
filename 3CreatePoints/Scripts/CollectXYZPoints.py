@@ -216,14 +216,14 @@ with arcpy.da.SearchCursor(lixpy_stratline_intersect, ['SHAPE@Y', 'x_coord', 'y_
         i +=1 # to track progress
         if i % 1000 == 0:
             printit("Working on point number {0} out of {1}.".format(i, lix_strat_count))
-        mn_et_id_int = int(point[7])
+        mn_et_id_num = float(point[7])
         x = point[1] #x coordinate of well in x_coord attribute
         y = point[2] #y coordinate of well in y_coord attribute
         z_2d = point[0] #y coordinate in point geometry
         
         #calculate true z coordinate by reversing the equation below
         #y_2d = ((vertex.Z * 0.3048) - (county_relief * mn_etid_int)) * vertical_exaggeration
-        z = ((z_2d - 23100000) /(vertical_exaggeration * 0.3048) + ((county_relief * mn_et_id_int) / 0.3048))
+        z = ((z_2d - 23100000) /(vertical_exaggeration * 0.3048) + ((county_relief * mn_et_id_num) / 0.3048))
         #define other attribute variables
         wellid = point[3]
         etid = point[4]
@@ -234,7 +234,7 @@ with arcpy.da.SearchCursor(lixpy_stratline_intersect, ['SHAPE@Y', 'x_coord', 'y_
         #create geometry in output file, storing z elevation in attribute
         with arcpy.da.InsertCursor(xsln_pts, ['SHAPE@', stratline_etid_field, stratline_unit_field,
                                               'z_feet', 'source', lixpy_wellid_field, 'mn_et_id']) as pts_cursor:
-            pts_cursor.insertRow([point_geometry, etid, unit, z, source, wellid, mn_et_id_int])
+            pts_cursor.insertRow([point_geometry, etid, unit, z, source, wellid, mn_et_id_num])
 
 #%% 13 convert vertices to points
 
@@ -257,7 +257,7 @@ with arcpy.da.SearchCursor(xsln_file_orig, ['SHAPE@', xsln_etid_field, 'mn_et_id
     for line in xsln_cursor:
         etid = line[1]
         mn_et_id = line[2]
-        mn_et_id_int = int(mn_et_id)
+        mn_et_id_num = float(mn_et_id)
         printit("Working on xsln {0} points.".format(etid))
         pointlist = []
         for vertex in line[0].getPart(0):
@@ -286,7 +286,7 @@ with arcpy.da.SearchCursor(xsln_file_orig, ['SHAPE@', xsln_etid_field, 'mn_et_id
                 y = first_y 
                 #calculate true z coordinate by reversing the equation below
                 #y_2d = ((vertex.Z * 0.3048) - (county_relief * mn_etid_int)) * vertical_exaggeration
-                z = ((y_2d - 23100000) /(vertical_exaggeration * 0.3048) + ((county_relief * mn_et_id_int) / 0.3048))
+                z = ((y_2d - 23100000) /(vertical_exaggeration * 0.3048) + ((county_relief * mn_et_id_num) / 0.3048))
   
                 point_geometry = arcpy.Point(x,y)
                 #create geometry in output file, storing z elevation in attribute

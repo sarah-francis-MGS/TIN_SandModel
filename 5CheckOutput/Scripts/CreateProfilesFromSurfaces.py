@@ -167,7 +167,7 @@ if tin_profiles == True:
         for line in xsln:
             et_id = line[2]
             mn_et_id = line[3]
-            mn_etid_int = int(mn_et_id)
+            mn_etid_float = float(mn_et_id)
             stratline_by_xs_file = os.path.join(stratline_3d_byxsec, "{0}_{1}".format(xsln_etid_field, et_id))
             arcpy.analysis.Select(stratlines_3d, stratline_by_xs_file, '"{0}" = \'{1}\''.format(xsln_etid_field, et_id))
             printit("Writing 2D geometry xsec number {0}".format(et_id))
@@ -179,7 +179,7 @@ if tin_profiles == True:
                     for vertex in feature[0].getPart(0):
                         x_2d = vertex.X
                         #y_2d = vertex.Z * vertical_exaggeration * 0.3048
-                        y_2d = (((vertex.Z * 0.3048) - (county_relief * mn_etid_int)) * vertical_exaggeration) + 23100000
+                        y_2d = (((vertex.Z * 0.3048) - (county_relief * mn_etid_float)) * vertical_exaggeration) + 23100000
                         xy_xsecview = arcpy.Point(x_2d, y_2d)
                         stratline_pointlist.append(xy_xsecview)
                     stratline_array = arcpy.Array(stratline_pointlist)
@@ -277,7 +277,7 @@ if raster_profiles == True:
         for line in xsln:
             et_id = line[2]
             mn_et_id = line[3]
-            mn_etid_int = int(mn_et_id)
+            mn_etid_float = float(mn_et_id)
             stratline_by_xs_file = os.path.join(stratline_3d_byxsec, "{0}_{1}".format(xsln_etid_field, et_id))
             arcpy.analysis.Select(stratlines_3d, stratline_by_xs_file, '"{0}" = \'{1}\''.format(xsln_etid_field, et_id))
             printit("Writing 2D geometry for xsec number {0}".format(et_id))
@@ -289,7 +289,7 @@ if raster_profiles == True:
                     for vertex in feature[0].getPart(0):
                         x_2d = vertex.X
                         #y_2d = vertex.Z * vertical_exaggeration * 0.3048
-                        y_2d = (((vertex.Z * 0.3048) - (county_relief * mn_etid_int)) * vertical_exaggeration) + 23100000
+                        y_2d = (((vertex.Z * 0.3048) - (county_relief * mn_etid_float)) * vertical_exaggeration) + 23100000
                         xy_xsecview = arcpy.Point(x_2d, y_2d)
                         stratline_pointlist.append(xy_xsecview)
                     stratline_array = arcpy.Array(stratline_pointlist)

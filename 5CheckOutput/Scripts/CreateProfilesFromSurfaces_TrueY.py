@@ -5,12 +5,15 @@
 # Created by Sarah Francis, Minnesota Geological Survey
 # Created Date: March 25, 2022
 '''
-This script creates stratline profiles from unit top and bottom raster and TIN
-surfaces. Script will create a geodatabase in user-defined location. Outputs 
-are attributed with cross section et_id and unit grid source. Outputs are: 
-3-dimensional stratlines that can be viewed in a local scene, and
-2-dimensional stratlines that can be viewed in 2d cross sectional space for 
-both TIN and raster surfaces.
+This script creates stratline profiles from unit bottom raster and TIN
+surfaces on cross section lines in any orientation. Script will create
+a geodatabase in user-defined location. Outputs are attributed with cross 
+section id and unit grid source. Outputs are: 3-dimensional stratlines 
+that can be viewed in a local scene, and 2-dimensional stratlines that 
+can be viewed in 2d cross sectional space for both TIN and raster surfaces.
+This can be used to check for "rippling" in unit bases that are a 
+result of tills drawn at slightly different elevations on adjacent cross 
+section lines.
 '''
 
 # %% Import modules and define functions

@@ -1,5 +1,5 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
+##!/usr/bin/env python3
+## -*- coding: utf-8 -*-
 
 # Create Sand Modeling Folder Structure
 # Created by Sarah Francis, Minnesota Geological Survey
@@ -334,6 +334,10 @@ except: printit("No surface unitlist added to gdb.")
 printit("Creating additional folders and geodatabases.")
 #Create gdb "finalgrids"
 arcpy.management.CreateFileGDB(folder,'finalgrids.gdb')
+#Create gdb "finalgrids_clipped"
+arcpy.management.CreateFileGDB(folder,'finalgrids_clipped.gdb')
+#Create gdb for profiles from output surfaces
+arcpy.management.CreateFileGDB(folder,'unit_surface_profiles.gdb')
 #create folder for final TINs
 arcpy.management.CreateFolder(folder, 'final_TINs')
 #Create gdb "unit_masks"
@@ -347,9 +351,9 @@ arcpy.management.CreateFolder(folder, 'scratch')
 
 #%% 10 dissolve stratlines by attribute and create multipart features for map series reference
 
-printit("Creating unit reference file for map series in Pro.")
-mapseries_ref = os.path.join(sandmodel_gdb, 'unit_mapseries_ref')
-arcpy.management.Dissolve(strat_all, mapseries_ref, 'unit')
+#printit("Creating unit reference file for map series in Pro.")
+#mapseries_ref = os.path.join(sandmodel_gdb, 'unit_mapseries_ref')
+#arcpy.management.Dissolve(strat_all, mapseries_ref, 'unit')
 
 #%% 11 Record and print tool end time
 toolend = datetime.datetime.now()

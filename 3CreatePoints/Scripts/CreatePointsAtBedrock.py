@@ -226,8 +226,8 @@ for unit in unitlist:
     
     #copy selected bedrock points to new file with unit name in the output
     arcpy.management.CopyFeatures(pts_lyr, temp_bedrock_pts_path)
+    
     #delete selected points from bedrock points layer
-
     arcpy.management.DeleteFeatures(pts_lyr)
     #populate unit field in output
 

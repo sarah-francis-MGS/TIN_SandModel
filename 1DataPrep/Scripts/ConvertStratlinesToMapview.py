@@ -185,8 +185,14 @@ with arcpy.da.SearchCursor(xsln_file, ['SHAPE@', xsln_etid_field, "mn_et_id"]) a
                 line_geom = arcpy.Polyline(line_array, spatialref)
                 with arcpy.da.InsertCursor(out_fc, ['SHAPE@', stratline_etid_field, stratline_unit_field, 'mn_et_id']) as out_cursor:
                     out_cursor.insertRow([line_geom, etid, unit, mn_etid]) 
-         
-#%% 8 Record and print tool end time
+
+#%% 8 dissolve mapview stratlines by attribute and create multipart features for map series reference
+
+printit("Creating unit reference file for map series in Pro.")
+mapseries_ref = os.path.join(sandmodel_gdb, 'unit_mapseries_ref')
+arcpy.management.Dissolve(out_fc, mapseries_ref, 'unit')
+
+#%% 9 Record and print tool end time
 toolend = datetime.datetime.now()
 toolelapsed = toolend - toolstart
 printit('Tool completed at {0}. Elapsed time: {1}. Youre a wizard!'.format(toolend, toolelapsed))

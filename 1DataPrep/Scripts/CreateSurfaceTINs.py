@@ -80,9 +80,9 @@ surf_tin = os.path.join(output_location, "surface_TIN")
 bed_tin = os.path.join(output_location, "bedrock_TIN")
 
 printit("Working on surface TIN.")
-arcpy.ddd.RasterTin(surf_topo, surf_tin, offset_allowed, 1000000000)
+arcpy.ddd.RasterTin(surf_topo, surf_tin, offset_allowed, 1000000000, 1)
 printit("Working on bedrock TIN.")
-arcpy.ddd.RasterTin(bed_topo, bed_tin, offset_allowed, 1000000000)
+arcpy.ddd.RasterTin(bed_topo, bed_tin, offset_allowed, 1000000000, 1)
          
 #%% 4 Record and print tool end time
 toolend = datetime.datetime.now()
