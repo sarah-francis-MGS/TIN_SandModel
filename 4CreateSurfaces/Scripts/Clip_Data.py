@@ -122,14 +122,18 @@ except:
 #list rasters
 arcpy.env.workspace = grids_gdb
 rasters_list = arcpy.ListRasters()
-
+printit("Clipping rasters. Time is {0}.".format(datetime.datetime.now().strftime("%X")))
 #loop thru list and clip
 for raster in rasters_list:
     printit("Clipping raster {0}".format(raster))
     in_raster = os.path.join(grids_gdb, raster)
     out_raster = os.path.join(out_gdb, raster)
     #clip raster, "NO_MAINTAIN_EXTENT" to ensure cell alignment is preserved
-    arcpy.management.Clip(in_raster, '', out_raster, county_boundary, '', "ClippingGeometry", "NO_MAINTAIN_EXTENT")
+    #arcpy.management.Clip(in_raster, '', out_raster, county_boundary, '', "ClippingGeometry", "NO_MAINTAIN_EXTENT")
+    #clip raster using county boundary
+    arcpy.env.snapRaster = in_raster
+    out_ras_result = arcpy.sa.ExtractByMask(in_raster, county_boundary, 'INSIDE')
+    out_ras_result.save(out_raster)
 
 
 # %% Record and print tool end time

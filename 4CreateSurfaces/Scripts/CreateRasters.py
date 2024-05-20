@@ -63,9 +63,9 @@ if (len(sys.argv) > 1):
     surface_topo_raster = arcpy.GetParameterAsText(3) 
     bedrock_topo_raster = arcpy.GetParameterAsText(4)
     unitlist_table = arcpy.GetParameterAsText(5)
-    masks_fc = arcpy.GetParameterAsText(6)
-    mask_unit_field = arcpy.GetParameterAsText(7)
-    raster_cell_size = int(arcpy.GetParameterAsText(8))
+    #masks_fc = arcpy.GetParameterAsText(6)
+    #mask_unit_field = arcpy.GetParameterAsText(7)
+    raster_cell_size = int(arcpy.GetParameterAsText(6))
     printit("Variables set with tool parameter inputs.")
 
 else:
@@ -76,8 +76,8 @@ else:
     surface_topo_raster = r'D:\TIN_SandModel_Programming\Testing111522\SandModeling_TIN.gdb\topo_grid_surface' #raster to snap to
     bedrock_topo_raster = r'D:\TIN_SandModel_Programming\Testing111522\SandModeling_TIN.gdb\topo_grid_bedrock'
     unitlist_table = r'D:\TIN_SandModel_Programming\Testing111522\SandModeling_TIN.gdb\unitlist'
-    masks_fc = r'D:\TIN_SandModel_Programming\Testing111522\unit_masks.gdb\smooth_masks_final'
-    mask_unit_field = 'unit'
+    #masks_fc = r'D:\TIN_SandModel_Programming\Testing111522\unit_masks.gdb\smooth_masks_final'
+    #mask_unit_field = 'unit'
     raster_cell_size = 30
     printit("Variables set with hard-coded parameters for testing.")
 
@@ -116,7 +116,7 @@ for tin in base_list:
 working_surf = arcpy.sa.Raster(surface_topo_raster)
 bedrock_raster = arcpy.sa.Raster(bedrock_topo_raster)
 
-arcpy.env.snapRaster = working_surf
+arcpy.env.snapRaster = surface_topo_raster
 
 #%% Clip working surface to each unit and create new working surface and base for each unit
 
@@ -126,20 +126,32 @@ for unit in unitlist:
     base = arcpy.sa.Raster(os.path.join(scratch_output_gdb, unit + "_base"))
     
     #create feature layer of unit mask
-    printit("Clipping working surface to create top raster for unit {0}.".format(unit))
-    mask_where_clause = "{0}='{1}'".format(mask_unit_field, unit)
-    unit_mask = unit + "_mask"
-    arcpy.management.MakeFeatureLayer(masks_fc, unit_mask, mask_where_clause)
-    
-    #clip working surface using unit mask and save as unit top in final output gdb
+    #printit("Clipping working surface to create top raster for unit {0}.".format(unit))
+    #mask_where_clause = "{0}='{1}'".format(mask_unit_field, unit)
+    #unit_mask = unit + "_mask"
+    #arcpy.management.MakeFeatureLayer(masks_fc, unit_mask, mask_where_clause)
+
+    #clip working surface using unit base and save as unit top in final output gdb
+    out_top_result = arcpy.sa.ExtractByMask(working_surf, base, 'INSIDE')
     out_top = os.path.join(final_output_gdb, unit + "_top")
-    arcpy.management.Clip(working_surf, '', out_top, unit_mask, '', 'ClippingGeometry', 'NO_MAINTAIN_EXTENT')
-    
+    out_top_result.save(out_top)
+
+    #clip working surface using unit mask and save as unit top in final output gdb
+    #out_top_temp = os.path.join(scratch_output_gdb, unit + "_top_temp")
+    #arcpy.env.snapRaster = surface_topo_raster
+    #snap raster doesn't seem to work here, and neither does the "no maintain extent" parameter. ugh.
+    #arcpy.management.Clip(working_surf, '', out_top_temp, unit_mask, '', 'ClippingGeometry', 'NO_MAINTAIN_EXTENT')
+    #because snap raster doesn't work, have to resample the raster to keep the cells aligned.
+    #out_top = os.path.join(final_output_gdb, unit + "_top")
+    #arcpy.env.snapRaster = surface_topo_raster
+    #arcpy.management.Resample(out_top_temp, out_top, raster_cell_size)
+ 
     #if base > working_surf, make it working_surf - 3ft. Else, keep it the same.
     printit("Creating corrected base raster for unit {0}".format(unit))
     base_obj = arcpy.sa.Con(base > working_surf, working_surf - 3, base)
     
     #correct for bedrock
+    #if base < bedrock, make it equal to bedrock. Else, keep it the same.
     base_obj2 = arcpy.sa.Con(base_obj < bedrock_raster, bedrock_raster, base_obj)
     
     #save output base in final output gdb
@@ -148,6 +160,7 @@ for unit in unitlist:
     
     #mosaic base surface with working surface and save in scratch gdb
     printit("Creating new working surface for unit {0}".format(unit))
+    arcpy.env.snapRaster = surface_topo_raster
     arcpy.management.MosaicToNewRaster((working_surf, out_base), scratch_output_gdb, unit + "_surf", '', '32_BIT_FLOAT', '', 1, 'LAST', 'LAST')
     
     #set working surface variable to equal new working surface raster
@@ -156,9 +169,9 @@ for unit in unitlist:
 #%% Create unit thickness and depth rasters 
 surf_topo = arcpy.sa.Raster(surface_topo_raster)
 
-printit("Creating unit thickness and depth rasters.")
+printit("Creating unit thickness and depth rasters. Time is {0}.".format(datetime.datetime.now().strftime("%X")))
 for unit in unitlist:
-    printit("Working on {0}. Time is {1}.".format(unit, datetime.datetime.now().strftime("%X")))
+    printit("Working on {0}.".format(unit))
     
     #get file path for base raster and check that it exists
     base_path = os.path.join(final_output_gdb, unit + "_base")
