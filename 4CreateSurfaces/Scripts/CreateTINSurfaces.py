@@ -11,7 +11,7 @@ strat lines, strat line/lixpy intersections, control points, and bedrock points.
 Top surface TINs are created by using the base of all overlying units.
 '''
 
-# %% Import modules
+# %% Import modules and define functions
 
 import arcpy
 import os
@@ -64,7 +64,7 @@ def correctGeometry(file, geometry1, geometry2):
             printerror("Error: {0} does not have {1} geometry.".format(os.path.basename(file), geometry1))
     #else: printit("{0} has {1} geometry.".format(os.path.basename(file), geometry))
 
-# %% Set parameters to work in testing and compiled geopocessing tool
+# %% 2 Set parameters to work in testing and compiled geopocessing tool
 
 if (len(sys.argv) > 1):
     sandmodel_gdb = arcpy.GetParameterAsText(0)
@@ -92,7 +92,7 @@ else:
 
     printit("Variables set with hard-coded parameters for testing.")
 
-#%% Set additional parameters and check that they exist
+#%% 3 Set additional parameters and check that they exist
 
 xsln_pts_file_orig = os.path.join(sandmodel_gdb, 'xsln_pts')
 xsln_pts_unit_field = 'unit'
@@ -141,10 +141,10 @@ FieldExists(control_points_base, working_surf_z_field)
 county_boundary_poly = os.path.join(sandmodel_gdb, 'county_boundary')
 FileExists(county_boundary_poly)
 
-surface_topo_raster = os.path.join(sandmodel_gdb, 'topo_grid_surface')
-FileExists(surface_topo_raster)
+#surface_topo_raster = os.path.join(sandmodel_gdb, 'topo_grid_surface')
+#FileExists(surface_topo_raster)
 
-# %% Set 3d spatial reference based on xsln points file
+# %% 4 Set 3d spatial reference based on xsln points file
 
 spatialref = arcpy.Describe(xsln_pts_file_orig).spatialReference
 if spatialref.name == "Unknown":
@@ -152,7 +152,7 @@ if spatialref.name == "Unknown":
 else:
     printit("Spatial reference set as {0} to match {1} file.".format(spatialref.name, os.path.basename(xsln_pts_file_orig)))
 
-#%% Create scratch gdb,scratch folder, and TIN points gdb
+#%% 5 Create scratch gdb,scratch folder, and TIN points gdb
 arcpy.env.overwriteOutput = True
 printit("Creating scratch folder for processing.")
 
@@ -165,7 +165,7 @@ arcpy.management.CreateFileGDB(scratch_location, 'scratch_ws.gdb')
 TIN_points_gdb = os.path.join(scratch_location, 'TIN_points.gdb')
 arcpy.management.CreateFileGDB(scratch_location, 'TIN_points.gdb')
 
-#%% Clip masks to county boundary
+#%% 6 Make a copy of unit masks
 
 #masks_clip = os.path.join(scratch_output_gdb, 'masks_clipped')
 #arcpy.analysis.Clip(unit_masks_file, county_boundary_poly, masks_clip)
@@ -175,7 +175,7 @@ arcpy.management.CreateFileGDB(scratch_location, 'TIN_points.gdb')
 masks_clip = os.path.join(scratch_output_gdb, 'masks_copy')
 arcpy.conversion.FeatureClassToFeatureClass(unit_masks_file, scratch_output_gdb, 'masks_copy')
 
-#%% Set up unit list
+#%% 7 Set up unit list
 
 printit("Creating list of units.")
 unitlist = []
@@ -187,8 +187,9 @@ with arcpy.da.SearchCursor(unitlist_table, ['unit']) as cursor:
 printit("Sorted unit list is below.")
 printit(unitlist)
 
-#%% Create list of surface units that do not cross any xsln
+#%% 8 Additional unit lists and unitlist QC
 
+#Create list of surface units that do not cross any xsln
 printit("Determining if there are any surface units that do not intersect cross sections.")
 stratline_unitlist = []
 with arcpy.da.SearchCursor(stratlines, [stratline_unit_field]) as cursor:
@@ -231,7 +232,7 @@ for unit in skip_unitlist:
         unitlist.remove(unit)
         printit("Removed {0} from unitlist.".format(unit))
      
-#%% Convert xsln points and mask bottom and bedrock points and surface points to 3D 
+#%% 9 Convert xsln points and mask bottom and bedrock points and surface points to 3D 
 #so TIN creation can read z geometry instead of specifying an attribute field
 #don't convert mask other points yet, those get converted when working surface is made
 printit("Converting xsln points, mask bottom edge points, surficial stratline points, and bedrock points to 3D.")
@@ -248,7 +249,7 @@ arcpy.ddd.FeatureTo3DByAttribute(mask_edge_bottom_points, mask_bottom_pts_3d, ma
 mask_edge_other_points = os.path.join(scratch_output_gdb, 'points_other_mask_edge_temp')
 arcpy.conversion.FeatureClassToFeatureClass(mask_edge_other_points_orig, scratch_output_gdb, 'points_other_mask_edge_temp')
 
-#%% Set xsln points to equal bedrock if they're below
+#%% 10 Set xsln points to equal bedrock if they're below
 
 printit("Calculating bedrock values for xsln pts.")
 #bedtopo_field = 'bedtopo_value_{0}'.format(datetime.datetime.now().strftime("%f"))
@@ -275,7 +276,7 @@ with arcpy.da.UpdateCursor(xsln_pts_file, ['SHAPE@Z', bedtopo_field]) as cursor:
 
 printit("Updated z values for {0} points.".format(i))
 
-#%% Create unit TINs for surface units that do not cross any xsln ('orphan units')
+#%% 11 Create unit TINs for surface units that do not cross any xsln ('orphan units')
 
 working_surf = surf_tin
 arcpy.env.overwriteOutput = True
@@ -321,7 +322,7 @@ for unit in orphan_unitlist:
     arcpy.ddd.TinNode(clip_unit_top, temp_base_points)
     
     # Subtract 10 from z values. These are the base points for the unit
-    printit("Subtracting 10 from z values to make base surface.")
+    printit("Subtracting default surface thickness {0} from z values to make base surface.".format(surf_thick))
     i = 0
     with arcpy.da.UpdateCursor(temp_base_points, ['SHAPE@Z']) as cursor:
         for point in cursor:
@@ -370,7 +371,7 @@ for unit in orphan_unitlist:
     # Set new working surface
     working_surf = unit_working_surf
 
-#%% Remove "orphan units" from unitlist before running main loop below:
+#%% 12 Remove "orphan units" from unitlist
 
 if len(orphan_unitlist) > 0:    
     printit("Removing orphan surface units from unit list.")
@@ -379,7 +380,7 @@ for unit in orphan_unitlist:
     if unit in unitlist:
         unitlist.remove(unit)
   
-#%% Create unit TINs
+#%% 13 Create unit TINs
 arcpy.env.overwriteOutput = True
 i = 0
 
@@ -584,7 +585,7 @@ for unit in unitlist:
     # Set new working surface
     working_surf = unit_working_surf
 
-#%% Clip TINs to clipped masks and decimate nodes to reduce data storage
+#%% 14 Decimate TIN nodes to save on data storage
 printit("Decimating TIN nodes to reduce data storage.")
 
 arcpy.env.workspace = scratch_output_folder
@@ -610,7 +611,7 @@ for tin in top_tin_list:
         printit("Unable to decimate nodes for {0}. Copying full resolution TIN to output folder.".format(tin))
         arcpy.ddd.CopyTin(tin, out_tin)
 
-#%% Delete temporary workspaces
+#%% 15 Delete temporary workspaces
 
 if delete_temp_files == True:
     try: arcpy.management.Delete(scratch_output_folder)
@@ -620,7 +621,7 @@ if delete_temp_files == True:
     try: arcpy.management.Delete(TIN_points_gdb)
     except: printit("Unable to delete TIN points gdb {0}".format(TIN_points_gdb))
 
-# %% Record and print tool end time
+# %% 16 Record and print tool end time
 toolend = datetime.datetime.now()
 toolelapsed = toolend - toolstart
 printit('Tool completed at {0}. Elapsed time: {1}. Youre a wizard!'.format(toolend, toolelapsed))
