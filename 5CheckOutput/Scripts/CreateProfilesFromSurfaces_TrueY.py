@@ -122,11 +122,11 @@ if tin_profiles == True:
     # Add unit grid attribute by getting it from the filename
     printit("Adding unit name to stratline feature classes.")
     for fc in stratlines_3d_list:
-        arcpy.management.AddField(fc, 'unit', 'TEXT')
+        arcpy.management.AddField(fc, 'MapUnit', 'TEXT')
         grid_name = os.path.basename(fc)
         unit = grid_name.replace("_base", "")
         expression = '"{0}"'.format(unit)
-        arcpy.management.CalculateField(fc, 'unit', expression)
+        arcpy.management.CalculateField(fc, 'MapUnit', expression)
     
     printit("Merging 3d stratlines into one file.")
     stratlines_3d_multipart = os.path.join(output_gdb, 'stratlines_3d_multipart_TIN')
@@ -154,7 +154,7 @@ if tin_profiles == True:
     stratlines_2d = os.path.join(output_gdb, 'TIN_profiles_2d')
     arcpy.management.CreateFeatureclass(output_gdb, 'TIN_profiles_2d', 'POLYLINE', '', 'DISABLED', 'DISABLED')
     # Add fields to empty 2d stratline file
-    fields_2d = [[xsln_etid_field, 'TEXT'], ['unit', 'TEXT', '', 10]]
+    fields_2d = [[xsln_etid_field, 'TEXT'], ['MapUnit', 'TEXT', '', 10]]
     arcpy.management.AddFields(stratlines_2d, fields_2d)
     
     # %% Convert to 2d view and write geometry
@@ -175,7 +175,7 @@ if tin_profiles == True:
             arcpy.analysis.Select(stratlines_3d, stratline_by_xs_file, '"{0}" = \'{1}\''.format(xsln_etid_field, et_id))
             printit("Writing 2D geometry xsec number {0}".format(et_id))
             with arcpy.da.SearchCursor(stratline_by_xs_file, ['OID@', 'SHAPE@', xsln_etid_field, 
-                                                              'unit']) as stratline:
+                                                              'MapUnit']) as stratline:
                 for feature in stratline:
                     unit = feature[3]
                     stratline_pointlist = []
@@ -192,7 +192,7 @@ if tin_profiles == True:
                     stratline_array = arcpy.Array(stratline_pointlist)
                     stratline_polyline = arcpy.Polyline(stratline_array)
                     # Use Update cursor to write geometry to new file
-                    with arcpy.da.InsertCursor(stratlines_2d, ['SHAPE@', xsln_etid_field,'unit']) as cursor2d:
+                    with arcpy.da.InsertCursor(stratlines_2d, ['SHAPE@', xsln_etid_field,'MapUnit']) as cursor2d:
                         cursor2d.insertRow([stratline_polyline, et_id, unit])
                     
     # %% Delete temporary feature datasets
@@ -244,11 +244,11 @@ if raster_profiles == True:
     # Add unit grid attribute by getting it from the filename
     printit("Adding unit name to stratline feature classes.")
     for fc in stratlines_3d_list:
-        arcpy.management.AddField(fc, 'unit', 'TEXT')
+        arcpy.management.AddField(fc, 'MapUnit', 'TEXT')
         grid_name = os.path.basename(fc)
         unit = grid_name.replace("_base", "")
         expression = '"{0}"'.format(unit)
-        arcpy.management.CalculateField(fc, 'unit', expression)
+        arcpy.management.CalculateField(fc, 'MapUnit', expression)
     
     printit("Merging 3d stratlines into one file.")
     stratlines_3d_multipart = os.path.join(output_gdb, 'stratlines_3d_multipart_raster')
@@ -275,7 +275,7 @@ if raster_profiles == True:
     stratlines_2d = os.path.join(output_gdb, 'raster_profiles_2d')
     arcpy.management.CreateFeatureclass(output_gdb, 'raster_profiles_2d', 'POLYLINE', '', 'DISABLED', 'DISABLED')
     # Add fields to empty 2d stratline file
-    fields_2d = [[xsln_etid_field, 'TEXT'], ['unit', 'TEXT', '', 10]]
+    fields_2d = [[xsln_etid_field, 'TEXT'], ['MapUnit', 'TEXT', '', 10]]
     arcpy.management.AddFields(stratlines_2d, fields_2d)
     
     # %% Convert to 2d view and write geometry
@@ -295,7 +295,7 @@ if raster_profiles == True:
             arcpy.analysis.Select(stratlines_3d, stratline_by_xs_file, '"{0}" = \'{1}\''.format(xsln_etid_field, et_id))
             printit("Writing 2D geometry for xsec number {0}".format(et_id))
             with arcpy.da.SearchCursor(stratline_by_xs_file, ['OID@', 'SHAPE@', xsln_etid_field, 
-                                                              'unit']) as stratline:
+                                                              'MapUnit']) as stratline:
                 for feature in stratline:
                     unit = feature[3]
                     stratline_pointlist = []
@@ -312,7 +312,7 @@ if raster_profiles == True:
                     stratline_array = arcpy.Array(stratline_pointlist)
                     stratline_polyline = arcpy.Polyline(stratline_array)
                     # Use Update cursor to write geometry to new file
-                    with arcpy.da.InsertCursor(stratlines_2d, ['SHAPE@', xsln_etid_field,'unit']) as cursor2d:
+                    with arcpy.da.InsertCursor(stratlines_2d, ['SHAPE@', xsln_etid_field,'MapUnit']) as cursor2d:
                         cursor2d.insertRow([stratline_polyline, et_id, unit])
                     
     # %% Delete temporary feature datasets

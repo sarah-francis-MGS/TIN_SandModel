@@ -65,8 +65,8 @@ if (len(sys.argv) > 1):
     scratch_location = arcpy.GetParameterAsText(1)
     bed_tin = arcpy.GetParameterAsText(2)
     unit_masks = arcpy.GetParameterAsText(3)
-    unit_field = arcpy.GetParameterAsText(4)
-    delete_temp_files = arcpy.GetParameter(5)
+    #unit_field = arcpy.GetParameterAsText(4)
+    delete_temp_files = arcpy.GetParameter(4)
     
     printit("Variables set with tool parameter inputs.")
 
@@ -76,7 +76,7 @@ else:
     scratch_location = r'D:\TIN_SandModel_Programming\bedrock_pts\scratch'
     bed_tin = r'D:\DakotaSandModel\TINmodel_101122\bedrock_TIN' #bedrock TIN
     unit_masks = r'D:\DakotaSandModel\TINmodel_101122\unit_masks.gdb\smooth_masks_final'
-    unit_field = 'unit'
+    #unit_field = 'unit'
     delete_temp_files = False
     
     printit("Variables set with hard-coded parameters for testing.")
@@ -94,6 +94,9 @@ county_boundary = os.path.join(sandmodel_gdb, 'county_boundary')
 FileExists(county_boundary)
 FileExists(bedtopo)
 FileExists(unitlist_table)
+unit_field = "MapUnit"
+FieldExists(unitlist_table, unit_field)
+FieldExists(unit_masks, unit_field)
 
 #%% Set spatial reference based on unit masks
 
@@ -169,7 +172,7 @@ arcpy.conversion.RasterToPoint(bedtopo, bedrock_pts_temp)
 #%% Create unit field
 
 printit("Adding unit field to points.")
-arcpy.management.AddField(bedrock_pts_temp, "unit", "TEXT", '', '', 12)
+arcpy.management.AddField(bedrock_pts_temp, unit_field, "TEXT", '', '', 12)
 printit("Adding z_feet field to points and calculating to equal bedrock TIN.")
 arcpy.management.AddField(bedrock_pts_temp, 'z_feet', 'DOUBLE')
 #CALCULATES Z FEET FIELD BASED ON TIN, NOT RASTER
@@ -179,7 +182,7 @@ arcpy.management.CalculateField(bedrock_pts_temp, 'z_feet', "!{0}!".format('Z'))
 #%% Create unit list variable based on reversed order of units 
 printit("Creating list of units from bottom to top.")
 unitlist = []
-with arcpy.da.SearchCursor(unitlist_table, ['unit']) as cursor:
+with arcpy.da.SearchCursor(unitlist_table, [unit_field]) as cursor:
     for row in cursor:
         unit = row [0]
         unitlist.append(unit)
@@ -231,7 +234,7 @@ for unit in unitlist:
     arcpy.management.DeleteFeatures(pts_lyr)
     #populate unit field in output
 
-    arcpy.management.CalculateField(temp_bedrock_pts_path, 'unit', "'{0}'".format(unit))
+    arcpy.management.CalculateField(temp_bedrock_pts_path, unit_field, "'{0}'".format(unit))
     #delete temporary mask layer
     arcpy.management.Delete(mask_lyr)
     

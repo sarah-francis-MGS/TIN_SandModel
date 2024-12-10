@@ -60,10 +60,10 @@ if (len(sys.argv) > 1):
     surface_tin = arcpy.GetParameterAsText(0)
     tin_folder = arcpy.GetParameterAsText(1) #folder with final TINs 
     unit_masks = arcpy.GetParameterAsText(2)
-    unit_field = arcpy.GetParameterAsText(3)
-    county_boundary = arcpy.GetParameterAsText(4)
-    main_scratch_folder = arcpy.GetParameterAsText(5)
-    delete_temp_files = arcpy.GetParameter(6)
+    #unit_field = arcpy.GetParameterAsText(3)
+    county_boundary = arcpy.GetParameterAsText(3)
+    main_scratch_folder = arcpy.GetParameterAsText(4)
+    delete_temp_files = arcpy.GetParameter(5)
     printit("Variables set with tool parameter inputs.")
 
 else:
@@ -71,11 +71,13 @@ else:
     surface_tin = r'D:\DakotaSandModel\TINmodel_101122\surface_TIN'
     tin_folder = r'D:\TIN_SandModel_Programming\Testing111522\final_TINs' #folder with TINs
     unit_masks = r'D:\TIN_SandModel_Programming\Testing111522\unit_masks.gdb\smooth_masks_final'
-    unit_field = 'unit'
+    #unit_field = 'unit'
     county_boundary = r'D:\TIN_SandModel_Programming\Testing111522\SandModeling_TIN.gdb\county_boundary'
     main_scratch_folder = r'D:\TIN_SandModel_Programming\Testing111522\scratch'
     delete_temp_files = False
     printit("Variables set with hard-coded parameters for testing.")
+
+unit_field = "MapUnit"
 
 #%% Set 3d spatial reference based on surface TIN
 

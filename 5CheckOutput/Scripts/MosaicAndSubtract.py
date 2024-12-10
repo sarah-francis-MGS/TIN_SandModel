@@ -87,7 +87,7 @@ snapraster = surftopo
 
 printit("Creating list of units.")
 unitlist = []
-with arcpy.da.SearchCursor(unitlist_table, ['unit']) as cursor:
+with arcpy.da.SearchCursor(unitlist_table, ['MapUnit']) as cursor:
     for row in cursor:
         unit = row [0]
         unitlist.append(unit)

@@ -200,8 +200,8 @@ except: printit("Could not check for et_id and mn_et_id fields in lixpys because
 try: 
     FieldExists(stratlines, 'et_id')
     FieldExists(stratlines, 'mn_et_id')
-    FieldExists(stratlines, 'unit')
-except: printit("Could not check for et_id, mn_et_id, and unit fields in stratlines because no parameter was defined.")
+    FieldExists(stratlines, 'MapUnit')
+except: printit("Could not check for et_id, mn_et_id, and MapUnit fields in stratlines because no parameter was defined.")
 
 try: 
     FieldExists(xsln, 'et_id')
@@ -221,7 +221,7 @@ printit("Densifying stratlines and dissolving by unit, et_id, and mn_et_id.")
 #dissolve stratlines by unit (to not densify original)
 try:
     strat_all = os.path.join(sandmodel_gdb, 'all_strat')
-    arcpy.management.Dissolve(stratlines, strat_all, ['unit', 'et_id', 'mn_et_id'], '', 'SINGLE_PART')
+    arcpy.management.Dissolve(stratlines, strat_all, ['MapUnit', 'et_id', 'mn_et_id'], '', 'SINGLE_PART')
     arcpy.edit.Densify(strat_all, 'DISTANCE', densify_dist)
 except: printit("No stratlines added to gdb.")
 #add county boundary
@@ -281,10 +281,10 @@ try:
     #Create new gdb table and add unit field
     arcpy.management.CreateTable(sandmodel_gdb, 'unitlist')
     unitlist_table = os.path.join(sandmodel_gdb, 'unitlist')
-    arcpy.management.AddField(unitlist_table, 'unit', 'TEXT', '', '', 10)
+    arcpy.management.AddField(unitlist_table, 'MapUnit', 'TEXT', '', '', 10)
     
     #Add a row for each unit and populate the unit field
-    with arcpy.da.InsertCursor(unitlist_table, ['unit']) as cursor:
+    with arcpy.da.InsertCursor(unitlist_table, ['MapUnit']) as cursor:
         for unit in unitlist:
             cursor.insertRow([unit])
 
@@ -321,10 +321,10 @@ try:
     #Create new gdb table and add unit field
     arcpy.management.CreateTable(sandmodel_gdb, 'unitlist_surficial')
     unitlist_table = os.path.join(sandmodel_gdb, 'unitlist_surficial')
-    arcpy.management.AddField(unitlist_table, 'unit', 'TEXT', '', '', 10)
+    arcpy.management.AddField(unitlist_table, 'MapUnit', 'TEXT', '', '', 10)
     
     #Add a row for each unit and populate the unit field
-    with arcpy.da.InsertCursor(unitlist_table, ['unit']) as cursor:
+    with arcpy.da.InsertCursor(unitlist_table, ['MapUnit']) as cursor:
         for unit in unitlist:
             cursor.insertRow([unit])
 except: printit("No surface unitlist added to gdb.")
@@ -344,7 +344,9 @@ arcpy.management.CreateFolder(folder, 'final_TINs')
 masks_gdb = os.path.join(folder, 'unit_masks.gdb')
 arcpy.management.CreateFileGDB(folder,'unit_masks.gdb')
 #add sgpg
-try: arcpy.conversion.FeatureClassToFeatureClass(sgpg, masks_gdb, "sgpg")
+try: 
+    arcpy.conversion.FeatureClassToFeatureClass(sgpg, masks_gdb, "sgpg")
+    FieldExists(sgpg, 'MapUnit')
 except: printit("No surficial geology polygons added.")
 #Create folder "scratch"
 arcpy.management.CreateFolder(folder, 'scratch')

@@ -76,7 +76,7 @@ xsln_file = os.path.join(sandmodel_gdb, "xsln") # map view
 xsln_etid_field = 'et_id'
 strat_all_orig = os.path.join(sandmodel_gdb, "all_strat_vertices") # stratlines drawn by geologist merged into one file with et_id and unit attributes
 stratline_etid_field = 'et_id'
-stratline_unit_field = 'unit'
+stratline_unit_field = 'MapUnit'
 output_location = sandmodel_gdb
 
 FileExists(xsln_file)
@@ -98,37 +98,37 @@ else:
 #%% 5 Check to make sure stratline et_id and unit attributes are populated
 
 # count variables to record number of empty attributes
-no_etid_count = 0
-no_mnetid_count = 0
-no_unit_count = 0
+#no_etid_count = 0
+#no_mnetid_count = 0
+#no_unit_count = 0
 
-with arcpy.da.SearchCursor(strat_all_orig, [stratline_etid_field, stratline_unit_field, 'mn_et_id']) as cursor:
-    for row in cursor:
-        etid = row[0].strip() #strip off spaces in attribute
-        unit = row[1].strip() #strip off spaces in attribute
-        mn_etid = row[2].strip() #strip off spaces in attribute
-        if etid == '':
-            no_etid_count += 1
-        if etid is None: #check for null value too
-            no_etid_count += 1
-        if mn_etid == '':
-            no_mnetid_count += 1
-        if mn_etid is None: #check for null value too
-            no_mnetid_count += 1
-        if unit == '':
-            no_unit_count += 1
-        if unit is None: #check for null value too
-            no_unit_count += 1
+#with arcpy.da.SearchCursor(strat_all_orig, [stratline_etid_field, stratline_unit_field, 'mn_et_id']) as cursor:
+ #   for row in cursor:
+  #      etid = row[0].strip() #strip off spaces in attribute
+   #     unit = row[1].strip() #strip off spaces in attribute
+    #    mn_etid = row[2].strip() #strip off spaces in attribute
+     #   if etid == '':
+      #      no_etid_count += 1
+       # if etid is None: #check for null value too
+        #    no_etid_count += 1
+        #if mn_etid == '':
+         #   no_mnetid_count += 1
+        #if mn_etid is None: #check for null value too
+         #   no_mnetid_count += 1
+        #if unit == '':
+         #   no_unit_count += 1
+        #if unit is None: #check for null value too
+         #   no_unit_count += 1
         
-if no_etid_count > 0:
-    printwarning("!!WARNING!!: {0} lines in stratline do not have an et_id attribute. Mapview lines will not be created for these lines.".format(no_etid_count))
-if no_mnetid_count > 0:
-    printwarning("!!WARNING!!: {0} lines in stratline do not have an mn_et_id attribute. Mapview lines will not be created for these lines.".format(no_etid_count))
-if no_unit_count > 0:
-    printwarning("!!WARNING!!: {0} lines in stratline do not have a unit attribute. Lines will be created but will have no associated unit.".format(no_unit_count))
+#if no_etid_count > 0:
+ #   printwarning("!!WARNING!!: {0} lines in stratline do not have an et_id attribute. Mapview lines will not be created for these lines.".format(no_etid_count))
+#if no_mnetid_count > 0:
+ #   printwarning("!!WARNING!!: {0} lines in stratline do not have an mn_et_id attribute. Mapview lines will not be created for these lines.".format(no_etid_count))
+#if no_unit_count > 0:
+ #   printwarning("!!WARNING!!: {0} lines in stratline do not have a unit attribute. Lines will be created but will have no associated unit.".format(no_unit_count))
 
-if no_etid_count == 0 and no_mnetid_count == 0 and no_unit_count == 0:
-    printit("Good: all mn_et_id and stratline attributes are populated.")
+#if no_etid_count == 0 and no_mnetid_count == 0 and no_unit_count == 0:
+ #   printit("Good: all mn_et_id and stratline attributes are populated.")
 
 #%% 6 Create output file and add fields
 arcpy.env.overwriteOutput = True
@@ -190,7 +190,7 @@ with arcpy.da.SearchCursor(xsln_file, ['SHAPE@', xsln_etid_field, "mn_et_id"]) a
 
 printit("Creating unit reference file for map series in Pro.")
 mapseries_ref = os.path.join(sandmodel_gdb, 'unit_mapseries_ref')
-arcpy.management.Dissolve(out_fc, mapseries_ref, 'unit')
+arcpy.management.Dissolve(out_fc, mapseries_ref, stratline_unit_field)
 
 #%% 9 Record and print tool end time
 toolend = datetime.datetime.now()

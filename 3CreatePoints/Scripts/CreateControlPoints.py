@@ -66,9 +66,9 @@ if (len(sys.argv) > 1):
     sandmodel_gdb = arcpy.GetParameterAsText(0)
     scratch_location = arcpy.GetParameterAsText(1)
     unit_masks = arcpy.GetParameterAsText(2)
-    unit_field = arcpy.GetParameterAsText(3)
-    point_spacing = int(arcpy.GetParameterAsText(4))
-    delete_temp_files = arcpy.GetParameter(5)
+    #unit_field = arcpy.GetParameterAsText(3)
+    point_spacing = int(arcpy.GetParameterAsText(3))
+    delete_temp_files = arcpy.GetParameter(4)
     printit("Variables set with tool parameter inputs.")
 
 else:
@@ -76,7 +76,7 @@ else:
     sandmodel_gdb = r'D:\TIN_SandModel_Programming\ControlPoints_Reprogramming\input.gdb'
     scratch_location = r'D:\TIN_SandModel_Programming\ControlPoints_Reprogramming\scratch'
     unit_masks = r'D:\TIN_SandModel_Programming\ControlPoints_Reprogramming\input.gdb\smooth_masks_final'
-    unit_field = 'unit'
+    #unit_field = 'unit'
     point_spacing = 1000 #default of 30m
     delete_temp_files = False
     printit("Variables set with hard-coded parameters for testing.")
@@ -91,9 +91,12 @@ output_fc_top = os.path.join(sandmodel_gdb, "points_control_top")
 unitlist_table = os.path.join(sandmodel_gdb, 'unitlist')
 county_boundary = os.path.join(sandmodel_gdb, 'county_boundary')
 
-
 FileExists(unitlist_table)
 FileExists(county_boundary)
+
+unit_field = "MapUnit"
+FieldExists(unitlist_table, unit_field)
+FieldExists(unit_masks, unit_field)
 
 #%% Set spatial reference based on unit masks
 
@@ -111,7 +114,7 @@ printit("Creating temporary point file.")
 temp_points = os.path.join(temp_location, "temp_points")
 arcpy.management.CreateFeatureclass(temp_location, "temp_points", 'POINT', '', '', '', spatialref)
 printit("Adding unit field to temp points.")
-arcpy.management.AddField(temp_points, "unit", "TEXT", '', '', 12)
+arcpy.management.AddField(temp_points, "MapUnit", "TEXT", '', '', 12)
 
 #%% make list of x and y values based on county boundary extent and point spacing
 
@@ -151,7 +154,7 @@ with arcpy.da.InsertCursor(temp_points, ['SHAPE@']) as cursor:
 #%% Create unit list variable based on order of units 
 printit("Creating list of units from top to bottom.")
 unitlist = []
-with arcpy.da.SearchCursor(unitlist_table, ['unit']) as cursor:
+with arcpy.da.SearchCursor(unitlist_table, ['MapUnit']) as cursor:
     for row in cursor:
         unit = row [0]
         unitlist.append(unit)
@@ -192,7 +195,7 @@ for unit in unitlist:
     arcpy.analysis.Clip(temp_points, mask_lyr, out_fc)
     
     #calculate unit field
-    arcpy.management.CalculateField(out_fc, 'unit', "'{0}'".format(unit))
+    arcpy.management.CalculateField(out_fc, 'MapUnit', "'{0}'".format(unit))
     #delete temporary mask layer
     arcpy.management.Delete(mask_lyr)
 

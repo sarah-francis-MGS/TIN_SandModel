@@ -75,22 +75,22 @@ run_location = "Pro"
 if run_location == "Pro":
     #variable = arcpy.GetParameterAsText(0)
     unit_masks = arcpy.GetParameterAsText(0)
-    unit_masks_unit_field = arcpy.GetParameterAsText(1)
-    sgpg = arcpy.GetParameterAsText(2)
-    sgpg_unit_field = arcpy.GetParameterAsText(3)
-    unitlist_table = arcpy.GetParameterAsText(4)
-    out_fc = arcpy.GetParameterAsText(5)
-    scratch_folder = arcpy.GetParameterAsText(6)
-    delete_temp_files = arcpy.GetParameter(7) #boolean, true to delete temporary files, false to keep them
+    #unit_masks_unit_field = arcpy.GetParameterAsText(1)
+    sgpg = arcpy.GetParameterAsText(1)
+    #sgpg_unit_field = arcpy.GetParameterAsText(3)
+    unitlist_table = arcpy.GetParameterAsText(2)
+    out_fc = arcpy.GetParameterAsText(3)
+    scratch_folder = arcpy.GetParameterAsText(4)
+    delete_temp_files = arcpy.GetParameter(5) #boolean, true to delete temporary files, false to keep them
 
     printit("Variables set with tool parameter inputs.")
 
 else:
     # hard-coded parameters used for testing
     unit_masks = r'D:\TCAAP_Sand_Model\041924\unit_masks.gdb\unit_masks_1'
-    unit_masks_unit_field = 'unit'
+    #unit_masks_unit_field = 'unit'
     sgpg = r'D:\TCAAP_Sand_Model\041924\unit_masks.gdb\sgpg'
-    sgpg_unit_field = 'unit'
+    #sgpg_unit_field = 'unit'
     unitlist_table = r'D:\TCAAP_Sand_Model\041924\SandModeling_TIN.gdb\unitlist'
     out_fc = r'D:\TCAAP_Sand_Model\041924\unit_masks.gdb\mask_corr_test'
     scratch_folder = r'D:\TCAAP_Sand_Model\041924\scratch'
@@ -101,6 +101,10 @@ else:
 #3 Data QC
 
 #check that unit names in sgpg match unit names in masks
+FieldExists(unit_masks, "MapUnit")
+FieldExists(sgpg, "MapUnit")
+unit_masks_unit_field = "MapUnit"
+sgpg_unit_field = "MapUnit"
 
 printit("Checking that units in sgpg match mask units.")
 
@@ -157,7 +161,7 @@ arcpy.management.CreateFileGDB(scratch_folder, "scratch_cmsg.gdb")
 #6 Create unitlist from unitlist table
 printit("Creating list of units top to bottom.")
 unitlist = []
-with arcpy.da.SearchCursor(unitlist_table, ['unit']) as cursor:
+with arcpy.da.SearchCursor(unitlist_table, ['MapUnit']) as cursor:
     for row in cursor:
         unit = row [0]
         unitlist.append(unit)

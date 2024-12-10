@@ -90,9 +90,9 @@ scratch_output_gdb = os.path.join(scratch_folder, 'scratch_cr.gdb')
 #%% Make list of units from top to bottom
 
 #check that unitlist table has correct field
-FieldExists(unitlist_table, 'unit')
+FieldExists(unitlist_table, 'MapUnit')
 unitlist = []
-with arcpy.da.SearchCursor(unitlist_table, ['unit']) as cursor:
+with arcpy.da.SearchCursor(unitlist_table, ['MapUnit']) as cursor:
     for row in cursor:
         unit = row[0]
         unitlist.append(unit)

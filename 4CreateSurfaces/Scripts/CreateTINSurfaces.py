@@ -71,11 +71,11 @@ if (len(sys.argv) > 1):
     final_output_folder = arcpy.GetParameterAsText(1) # final TINs folder
     scratch_location = arcpy.GetParameterAsText(2)
     unit_masks_file = arcpy.GetParameterAsText(3)
-    unit_masks_unit_field = arcpy.GetParameterAsText(4)
-    surf_tin = arcpy.GetParameterAsText(5)
-    bed_tin = arcpy.GetParameterAsText(6)
-    surf_thick = int(arcpy.GetParameterAsText(7)) #default thickness for surface units that don't cross a xsln
-    delete_temp_files = arcpy.GetParameter(8)
+    #unit_masks_unit_field = arcpy.GetParameterAsText(4)
+    surf_tin = arcpy.GetParameterAsText(4)
+    bed_tin = arcpy.GetParameterAsText(5)
+    surf_thick = int(arcpy.GetParameterAsText(6)) #default thickness for surface units that don't cross a xsln
+    delete_temp_files = arcpy.GetParameter(7)
     printit("Variables set with tool parameter inputs.")
 
 else:
@@ -84,7 +84,7 @@ else:
     final_output_folder = r'D:\TIN_SandModel_Programming\Testing111522\final_TINs' # final TINs folder
     scratch_location = r'D:\TIN_SandModel_Programming\Testing111522\scratch'
     unit_masks_file = r'D:\TIN_SandModel_Programming\Testing111522\unit_masks.gdb\smooth_masks_final'
-    unit_masks_unit_field = 'unit'
+    #unit_masks_unit_field = 'unit'
     surf_tin = r'D:\DakotaSandModel\TINmodel_101122\surface_TIN'
     bed_tin = r'D:\DakotaSandModel\TINmodel_101122\bedrock_TIN'
     surf_thick = 10 #default thickness for surface units that don't cross a xsln
@@ -93,9 +93,11 @@ else:
     printit("Variables set with hard-coded parameters for testing.")
 
 #%% 3 Set additional parameters and check that they exist
+unit_masks_unit_field = "MapUnit"
+FieldExists(unit_masks_file, unit_masks_unit_field)
 
 xsln_pts_file_orig = os.path.join(sandmodel_gdb, 'xsln_pts')
-xsln_pts_unit_field = 'unit'
+xsln_pts_unit_field = 'MapUnit'
 xsln_pts_z_field = 'z_feet'
 FileExists(xsln_pts_file_orig)
 FieldExists(xsln_pts_file_orig, xsln_pts_unit_field)
@@ -103,31 +105,32 @@ FieldExists(xsln_pts_file_orig, xsln_pts_z_field)
 
 unitlist_table = os.path.join(sandmodel_gdb, 'unitlist')
 FileExists(unitlist_table)
+FieldExists(unitlist_table, "MapUnit")
 
 bedrock_pts_file_orig = os.path.join(sandmodel_gdb, 'points_bedrock')
 FileExists(bedrock_pts_file_orig)
 bedrock_pts_z_field = "z_feet"
 FieldExists(bedrock_pts_file_orig, bedrock_pts_z_field)
-bedrock_pts_unit_field = 'unit'
+bedrock_pts_unit_field = 'MapUnit'
 FieldExists(bedrock_pts_file_orig, bedrock_pts_unit_field)
 
 mask_edge_bottom_points = os.path.join(sandmodel_gdb, 'points_bottom_mask_edge')
 mask_edge_other_points_orig = os.path.join(sandmodel_gdb, 'points_other_mask_edge')
 FileExists(mask_edge_bottom_points)
 FileExists(mask_edge_other_points_orig)
-mask_edge_unit_field = 'unit'
+mask_edge_unit_field = 'MapUnit'
 mask_edge_z_field = "z_feet"
 FieldExists(mask_edge_bottom_points, mask_edge_unit_field)
 FieldExists(mask_edge_other_points_orig, mask_edge_unit_field)
 FieldExists(mask_edge_bottom_points, mask_edge_z_field)
 
 stratlines = os.path.join(sandmodel_gdb, 'stratlines_mapview')
-stratline_unit_field = 'unit'
+stratline_unit_field = 'MapUnit'
 FileExists(stratlines)
 FieldExists(stratlines, stratline_unit_field)
 
 control_points_top = os.path.join(sandmodel_gdb, "points_control_top")
-control_points_unit_field = 'unit'
+control_points_unit_field = 'MapUnit'
 working_surf_z_field = 'surf_elevation'
 FileExists(control_points_top)
 FieldExists(control_points_top, control_points_unit_field)
@@ -179,7 +182,7 @@ arcpy.conversion.FeatureClassToFeatureClass(unit_masks_file, scratch_output_gdb,
 
 printit("Creating list of units.")
 unitlist = []
-with arcpy.da.SearchCursor(unitlist_table, ['unit']) as cursor:
+with arcpy.da.SearchCursor(unitlist_table, ['MapUnit']) as cursor:
     for row in cursor:
         unit = row[0]
         unitlist.append(unit)

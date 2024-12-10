@@ -88,27 +88,27 @@ else:
 #%% 3 Data QC
 
 #check that mapview stratlines have unit field
-FieldExists(mapview_stratlines, 'unit')
+FieldExists(mapview_stratlines, 'MapUnit')
 
 #check that unit names in sgpg match unit names in mapview stratlines if user wants to merge sgpg
 if merge_sgpg == True:
     printit("Checking that units in sgpg match stratline units.")
     #first check that sgpg unit field exists, bc it must match mapview field name for merge to work
-    FieldExists(sgpg, 'unit')
+    FieldExists(sgpg, 'MapUnit')
     
     #create empty lists to populate with units
     sgpg_unitlist = []
     stratline_unitlist = []
     
     #populate sgpg unit list
-    with arcpy.da.SearchCursor(sgpg, ['unit']) as cursor:
+    with arcpy.da.SearchCursor(sgpg, ['MapUnit']) as cursor:
         for row in cursor:
             unit = row[0]
             if unit not in sgpg_unitlist:
                 sgpg_unitlist.append(unit)
     
     #populate stratline unit list
-    with arcpy.da.SearchCursor(mapview_stratlines, ['unit']) as cursor:
+    with arcpy.da.SearchCursor(mapview_stratlines, ['MapUnit']) as cursor:
         for row in cursor:
             unit = row[0]
             if unit not in stratline_unitlist:
@@ -158,8 +158,8 @@ buff_2_fc = os.path.join(scratch_gdb, buff_2_filename)
 #%% 7 Buffer mapview stratlines at narrow (buff_1) and wide (buff_2) distance and dissolve by unit
 
 printit("Buffering mapview stratlines at {0} and {1} meters.".format(buff_1, buff_2))
-arcpy.analysis.Buffer(mapview_stratlines, buff_1_fc, buff_1, '', 'FLAT', 'LIST', 'unit')
-arcpy.analysis.Buffer(mapview_stratlines, buff_2_fc, buff_2, '', 'FLAT', 'LIST', 'unit')
+arcpy.analysis.Buffer(mapview_stratlines, buff_1_fc, buff_1, '', 'FLAT', 'LIST', 'MapUnit')
+arcpy.analysis.Buffer(mapview_stratlines, buff_2_fc, buff_2, '', 'FLAT', 'LIST', 'MapUnit')
 
 #%% 8 Smooth wide buffer
 
@@ -191,7 +191,7 @@ if merge_sgpg == True:
 elif merge_sgpg == False:
     buff_diss = out_fc
 
-arcpy.management.Dissolve(buff_merge, buff_diss, 'unit', '', 'SINGLE_PART')
+arcpy.management.Dissolve(buff_merge, buff_diss, 'MapUnit', '', 'SINGLE_PART')
 
 #%% 12 Merge and dissolve with sgpg if merge_sgpg === True
 
@@ -199,7 +199,7 @@ if merge_sgpg == True:
     printit("Merging with sgpg and dissolving by unit.")
     sgpg_merge = os.path.join(scratch_gdb, 'sgpg_merge')
     arcpy.management.Merge([sgpg, buff_diss], sgpg_merge)
-    arcpy.management.Dissolve(sgpg_merge, out_fc, 'unit', '', 'SINGLE_PART')
+    arcpy.management.Dissolve(sgpg_merge, out_fc, 'MapUnit', '', 'SINGLE_PART')
 
 #%% 13 Delete scratch gdb
 if delete_temp_files == True:

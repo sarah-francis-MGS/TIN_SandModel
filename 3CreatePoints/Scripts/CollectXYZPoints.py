@@ -93,7 +93,7 @@ FieldExists(xsln_file_orig, xsln_etid_field)
 FieldExists(xsln_file_orig, 'mn_et_id')
 
 stratline_etid_field = 'et_id'
-stratline_unit_field = 'unit'
+stratline_unit_field = 'MapUnit'
 FieldExists(strat_all_orig, stratline_etid_field)
 FieldExists(strat_all_orig, 'mn_et_id')
 FieldExists(strat_all_orig, stratline_unit_field)

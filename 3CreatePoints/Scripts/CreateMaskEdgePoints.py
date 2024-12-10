@@ -68,10 +68,10 @@ if (len(sys.argv) > 1):
     sandmodel_gdb = arcpy.GetParameterAsText(0)
     bed_TIN = arcpy.GetParameterAsText(1)#bedrock TIN
     mask_polys = arcpy.GetParameterAsText(2)
-    unit_field = arcpy.GetParameterAsText(3)
-    scratch_location = arcpy.GetParameterAsText(4)
-    point_spacing = int(arcpy.GetParameterAsText(5))
-    delete_temp_files = arcpy.GetParameter(6)
+    #unit_field = arcpy.GetParameterAsText(3)
+    scratch_location = arcpy.GetParameterAsText(3)
+    point_spacing = int(arcpy.GetParameterAsText(4))
+    delete_temp_files = arcpy.GetParameter(5)
     printit("Variables set with tool parameter inputs.")
 
 else:
@@ -79,7 +79,7 @@ else:
     sandmodel_gdb = r'D:\DakotaSandModel\TINmodel_101122\SandModeling_TIN.gdb'
     bed_TIN = r'D:\DakotaSandModel\TINmodel_101122\bedrock_TIN' #bedrock TIN
     mask_polys = r'D:\DakotaSandModel\TINmodel_101122\unit_masks.gdb\smooth_masks_final'
-    unit_field = "unit"
+    #unit_field = "unit"
     scratch_location = r'D:\DakotaSandModel\TINmodel_101122\scratch'
     point_spacing = 100
     delete_temp_files = False
@@ -93,6 +93,9 @@ output_gdb = sandmodel_gdb
 
 #FileExists(bedtopo_raster)
 FileExists(unitlist_table)
+unit_field = "MapUnit"
+FieldExists(unitlist_table, unit_field)
+FieldExists(mask_polys, unit_field)
 
 # %% Set 3d spatial reference based on xsln points file
 
@@ -112,7 +115,7 @@ arcpy.management.CreateFileGDB(scratch_location, 'scratch_mep.gdb')
 
 printit("Creating list of units.")
 unitlist = []
-with arcpy.da.SearchCursor(unitlist_table, ['unit']) as cursor:
+with arcpy.da.SearchCursor(unitlist_table, ['MapUnit']) as cursor:
     for row in cursor:
         unit = row [0]
         unitlist.append(unit)
