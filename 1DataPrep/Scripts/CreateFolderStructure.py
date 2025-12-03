@@ -98,7 +98,7 @@ try:
     ymax = desc.extent.YMax
     yrange = ymax - ymin
     #check to see if it's in true Y by checking minimum x
-    if xmin < 150000:
+    if xmin < 15000:
         printerror("ERROR!! {0} is not in stacked system. Please convert and retry.".format(stratlines))
         stacked_fail = True
         stacked_fail_count += 1
@@ -119,7 +119,7 @@ try:
     ymax = desc.extent.YMax
     yrange = ymax - ymin
     #check to see if it's in true Y by checking minimum x
-    if xmin < 150000:
+    if xmin < 15000:
         printerror("ERROR!! {0} is not in stacked system. Please convert and retry.".format(bedtopo_profiles))
         stacked_fail = True
         stacked_fail_count += 1
@@ -140,7 +140,7 @@ try:
     ymax = desc.extent.YMax
     yrange = ymax - ymin
     #check to see if it's in true Y by checking minimum x
-    if xmin < 150000:
+    if xmin < 15000:
         printerror("ERROR!! {0} is not in stacked system. Please convert and retry.".format(surftopo_profiles))
         stacked_fail = True
         stacked_fail_count += 1
@@ -161,7 +161,7 @@ try:
     ymax = desc.extent.YMax
     yrange = ymax - ymin
     #check to see if it's in true Y by checking minimum x
-    if xmin < 150000:
+    if xmin < 15000:
         printerror("ERROR!! {0} is not in stacked system. Please convert and retry.".format(lixpys))
         stacked_fail = True
         stacked_fail_count += 1
